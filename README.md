@@ -2,129 +2,211 @@
 
 # codex-antigravity-dialogue
 
-**面向 OpenAI Codex Desktop 与 Google Antigravity Desktop（反重力）的双端授信通信与任务交接 Agent Skill**<br/>
-*目标元组 `(conversationId, title, targetCwd)` 强绑定 · 前置五项核验 · 单请求 UUID 幂等防重 · 双端非对称回执关联 · 零联网脱敏诊断*
+**让 OpenAI Codex 与 Google Antigravity（反重力）在桌面端直接对话、互相审代码与交接任务的 Agent Skill**<br/>
+*不用在两个软件间手动复制粘贴 · 找准窗口不发串门 · 超时不乱重发 · 分清“消息送到”与“活干完了” · 附带本地一键体检*
 
 [![Revision](https://img.shields.io/badge/Revision-main_(0.1.1--dev)-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/commits/main)
 [![Historical Release](https://img.shields.io/badge/Historical_Release-v0.1.0-64748b?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.0)
 [![Agent Skills](https://img.shields.io/badge/Standard-SKILL.md-0d9488?style=flat-square)](SKILL.md)
 [![Hosts](https://img.shields.io/badge/Desktop_Hosts-Codex_%E2%86%94_Antigravity-7c3aed?style=flat-square)](#双端架构与非对称路由)
 [![Offline Doctor](https://img.shields.io/badge/Doctor_CLI-Python_3.11%2B_Stdlib-d97706?style=flat-square)](#零联网只读诊断)
-[![Tests](https://img.shields.io/badge/Verification-Offline_Tests_%2B_11_Eval_Prompts-16a34a?style=flat-square)](#兼容范围与验证矩阵)
+[![Tests](https://img.shields.io/badge/Verification-32_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
 <br/>
 
-[**快速安装**](#快速安装到两端宿主) ·
-[**为什么需要本 Skill**](#为什么需要本-skill) ·
-[**双端架构与非对称路由**](#双端架构与非对称路由) ·
-[**四层证据阶梯**](#四层证据阶梯) ·
-[**复制即用指令库**](#按场景使用指令库) ·
-[**离线诊断 (`doctor.py`)**](#零联网只读诊断) ·
-[**验证与兼容边界**](#兼容范围与验证矩阵)
+[**30 秒看懂它是干嘛的**](#30-秒看懂它是干嘛的) ·
+[**防住哪 4 种翻车**](#为什么需要本-skill) ·
+[**3 步快速安装**](#快速安装到两端宿主) ·
+[**日常指令（复制即用）**](#按场景使用指令库) ·
+[**工作原理与架构图**](#双端架构与非对称路由) ·
+[**连不上？一键体检**](#零联网只读诊断) ·
+[**验证与兼容说明**](#兼容范围与验证矩阵)
 
 </div>
 
 ---
 
-> [!IMPORTANT]
-> **版本与边界声明：** 当前 `main` 分支为未发布 Release 的开发修订版 **`0.1.1-dev`**；GitHub Releases 中的 [`v0.1.0`](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.0) 是 `2026-11-16` 的早期历史快照（**不含当前 `main` 分支的跨项目元组绑定、三段式协议与诊断更新，请勿使用旧 `v0.1.0` ZIP 安装当前版本**）。本仓库是独立维护的工作流指令与离线诊断 Skill，不是 OpenAI 或 Google 官方产品，也不是 MCP 服务器或桥接安装器；**安装或更新本 Skill 不会升级底层桥接运行时（Runtime），全程仅在 Codex 与反重力桌面会话间通信，不需要 Claude，也绝不用后台 CLI Worker 冒充桌面对话。**
+<a id="30-秒看懂它是干嘛的"></a>
+## 30 秒看懂它是干嘛的
 
----
+平时你同时开着 **Codex 桌面版** 和 **Google Antigravity（反重力）桌面版** 写代码、改论文或跑实验时，如果一边写完了想让另一边帮忙挑毛病，往往得自己**手动在两个软件之间来回复制粘贴**。
 
-<a id="快速安装到两端宿主"></a>
-## 快速安装到两端宿主（基于当前 `main` 分支 `0.1.1-dev`）
+如果电脑上已经配好了两边互通的 MCP 桥接服务（Bridge），这个 Skill 就是给两边 AI 看的 **“跨软件沟通与防翻车说明书”**。装上之后，你只要在当前窗口里直接说人话：
 
-1. **克隆当前 `main` 分支并构建纯净运行时包**（生成 `dist/codex-antigravity-dialogue-v0.1.1-dev.zip`，仅含 8 个运行时文件）：
-   ```powershell
-   git clone https://github.com/henkuaia/codex-antigravity-dialogue.git
-   cd codex-antigravity-dialogue
-   python scripts/package.py
-   # 产物路径：dist/codex-antigravity-dialogue-v0.1.1-dev.zip
-   ```
-2. **解压或同步至双端宿主的 Skill 目录**（保持双端版本一致，确保 `SKILL.md` 位于 `codex-antigravity-dialogue/` 根部，并保留 `agents/`、`references/` 和 `scripts/`；若已有同名目录先核对本地修改，保留无关文件）：
-   - **Codex Desktop**：`<CODEX_HOME>/skills/codex-antigravity-dialogue/`（默认 `~/.codex/skills/codex-antigravity-dialogue/`，对话中用 `$codex-antigravity-dialogue` 调用）
-   - **Google Antigravity Desktop**：`~/.gemini/config/skills/codex-antigravity-dialogue/`（对话中指明使用 `codex-antigravity-dialogue` 调用）
-3. **刷新与前置检查**：写入磁盘不代表当前已打开的会话已重新加载；必要时刷新宿主 Skill 列表或开启新会话。宿主目录定位规则与底层 MCP 前置条件详见 [安装说明](references/installation.md)。
+```text
+💬 你在 Codex 窗口里说：
+“用 $codex-antigravity-dialogue，把 src/trainer.py 发给反重力里那个叫‘实验审阅’的窗口，
+让它只读检查一下有没有数据泄漏风险，不要改任何文件，审完把结果拿回来告诉我。”
+```
+
+AI 就会自动帮你把下面 3 件事办妥：
+1. **先认门（找准窗口）**：去查一下哪个窗口叫“实验审阅”、当前空不空闲、属于哪个项目文件夹——绝不瞎猜列表第一个窗口，也不会打断正在跑实验的窗口。
+2. **派过去（一单一号）**：给这次任务生成一个专属单号，把“谁发的、要看哪个文件、什么不准动”写得清清楚楚发过去，只发一次，绝不重复刷屏。
+3. **拿回信（实话实说）**：等对方在它自己的窗口里回答完，把**对上单号的新回复**取回来总结给你；如果对方还在忙，就给你留一张小纸条（台账），你下一句说“继续看它回没回”就能接着查。
 
 ---
 
 <a id="为什么需要本-skill"></a>
-## 为什么需要本 Skill？（解决跨桌面 Agent 协同的四大顽疾）
+## 为什么需要本 Skill？（帮你防住 4 种最常见的 AI 传话翻车）
 
-当开发者通过 MCP 桥接层让 **Codex Desktop** 与 **Google Antigravity Desktop（反重力）** 协同审阅代码、核对实验或交接任务时，若缺乏严格的协议约束，Agent 极易出现以下四类典型事故：
+如果直接让两个桌面 AI 裸调桥接接口，它们经常会犯“乱发窗口、卡住狂发、没干完瞎报喜”的毛病。这个 Skill 专门给它们戴上了 4 道护栏：
 
-| 常见翻车场景 | 无协议约束时的 Agent 典型失误 | `codex-antigravity-dialogue` 的工程化护栏 |
+| 平时最怕遇到的翻车 | 没装 Skill 时 AI 容易干出的蠢事 | 装了 `codex-antigravity-dialogue` 后的保护效果 |
 | :--- | :--- | :--- |
-| **1. 超时重发与乒乓死循环**<br>*(Duplicate Dispatch & Callback Loop)* | 读取回复超时后换新 UUID 重复派单；或收到对方消息后自动发回执“已收到”，触发双端无限互发 | **`Preflight → Dispatch → Correlate` 三段式幂等协议**：一任务一 UUID，超时输出 `Handoff Ledger` 沿原单续查；默认本地会话内作答并由发送方拉取，严禁未授权回拨 |
-| **2. 把“连接就绪/已受理”当“任务完成”**<br>*(Transport vs. Task Conflation)* | 看到 `desktop.available=true` 或 `status="accepted"` 就向用户汇报“对方已改完/已审完” | **四层证据阶梯（4-Layer Evidence Ladder）**：严格剥离 ① 前置就绪 → ② 传输受理 → ③ 关联回复 → ④ 任务结论（`unknown` / `needs input` / `reported complete` / `failed`） |
-| **3. 双端取回路径非对称与误读旧回复**<br>*(Route Asymmetry & Stale Reply)* | 反重力发往 Codex 后只查 `read_agent_delivery` 拿不到正文，或调用 `read_agent_task` 时漏传目标 `cwd`、把线程里上一轮的历史回答当成新回复 | **非对称取回规程 + `Reply-To: <UUID>` 结构化契约**：正向单工具闭环；反向先查投递回执（`delivered`）再调 `read_agent_task(target="codex", conversationId, cwd=<targetCwd>)` 读取正文并强校验当前请求 UUID |
-| **4. 跨项目路径错传与越权代偿**<br>*(Wrong `cwd` Binding & Unauthorized Fallback)* | 跨项目交接时把发送方自己的 `sender.cwd` 误传给目标会话导致报错；或遇忙时擅自调 `send_to_worker` 跑 CLI、新建空白会话、盲选第一个聊天 | **能力证据判定 + `(conversationId, title, targetCwd)` 元组强绑定**：仅在状态工具明确返回跨项目能力标志时启用跨项目路由，读取与发送统一传入目标自身的 `targetCwd`，尊重用户已明确的跨项目目标授权 |
+| **1. 发错窗口、跨项目串门** | 不看窗口标题就往列表第一个聊天里乱发；或者跨文件夹派活时传错工作目录（`cwd`）直接报错；遇忙还偷偷跑后台命令行凑数 | **认准“窗口 ID + 标题 + 所属项目路径”三件套**：发之前先核对目标窗口自己的项目路径，支持跨项目派活；对方正忙就停手汇报，绝不乱开新窗口，也绝不拿后台命令行（CLI Worker）冒充桌面聊天 |
+| **2. 卡住就疯狂重发 / 两边无限客套死循环** | 等几秒没拿到回复，就换个新单号重复派同一份活；或者收到消息后自动回一句“已收到”，两边“收到→谢谢→不客气”死循环互发 | **一单一号 + 超时记账**：每条任务绑定唯一单号（UUID），超时没回先留一张台账（`Handoff Ledger`），下次直接顺着原单查；默认在各自窗口内作答，严禁未授权自动回拨 |
+| **3. 把“消息发过去了”吹成“活已经干完了”** | 只要看到桥接服务在线，或者接口返回 `accepted`（已接收），就立刻骗你说“对方已经全部审完/改好了” | **四步实话实说（四层证据阶梯）**：严格分清 ① 桥接连上了 → ② 消息送进窗口了 → ③ 拿到本轮新回复了 → ④ 活到底干完没有（对方如果反问你问题，会如实报“等你拍板”，绝不谎报完成） |
+| **4. 反重力发给 Codex 后拿不到正文或读错旧消息** | 两边软件底层的取回接口并不一样——反重力发给 Codex 后只查投递回执是拿不到回复正文的，或者去读对话时把上一轮的老回答当成刚回的 | **自动适配两边不同的取回方式 + 单号核对**：Codex 发给反重力一步取回；反重力发给 Codex 自动走“先看送达回执 → 再去目标窗口读正文 → 核对 `Reply-To` 单号”，绝不拿旧回复糊弄你 |
+
+---
+
+<a id="快速安装到两端宿主"></a>
+## 3 步快速安装（两边软件装同一份即可）
+
+> [!NOTE]
+> **安装前准备：** 本仓库是给 AI 看的 **工作流指令包 + 本地体检脚本（Skill）**，不是底层 MCP 服务器本身。使用前请确保你电脑上已配好 Codex 与反重力之间的 MCP 桥接服务（目前请直接克隆当前 `main` 分支 `0.1.1-dev` 安装，不要下载早期 `v0.1.0` 历史快照 ZIP）。
+
+### 第 1 步：克隆仓库并打包（生成纯净的 8 文件安装包）
+
+```powershell
+git clone https://github.com/henkuaia/codex-antigravity-dialogue.git
+cd codex-antigravity-dialogue
+python scripts/package.py
+# 会在 dist/ 目录下生成：dist/codex-antigravity-dialogue-v0.1.1-dev.zip
+```
+
+### 第 2 步：放到 Codex 和反重力的 `skills` 文件夹里
+
+把生成的 ZIP 解压（或直接把仓库文件复制过去），让两边保持同一版本：
+
+- **OpenAI Codex 桌面端**：
+  放入 `<CODEX_HOME>/skills/codex-antigravity-dialogue/`（默认是 `~/.codex/skills/codex-antigravity-dialogue/`）。
+  👉 平时在 Codex 里输入 **`$codex-antigravity-dialogue`** 就能调用。
+- **Google Antigravity（反重力）桌面端**：
+  放入 `~/.gemini/config/skills/codex-antigravity-dialogue/`。
+  👉 平时在反重力里直接说 **“用 `codex-antigravity-dialogue` 帮我……”** 就能调用。
+
+### 第 3 步：开个新对话试试
+
+文件放好后，在软件里刷新一下 Skill 列表或新开一个聊天窗口即可生效。详细的目录说明见 [安装与前置指南](references/installation.md)。
+
+---
+
+<a id="按场景使用指令库"></a>
+## 日常怎么跟它说话？（5 个高频场景，复制即用）
+
+> [!TIP]
+> **只看状态不发消息**是 100% 只读安全的；需要**真发消息派活**时，在话里告诉它要发给哪个窗口、允许对方看或改什么即可。
+
+### 场景 1：先看看两边连上没有、能不能看到对方的窗口（只读，不发消息）
+
+**日常一句话说法：**
+```text
+用 $codex-antigravity-dialogue 帮我看看现在跟反重力连上没有，能看到哪些窗口？只检查状态，别发测试消息。
+```
+
+<details>
+<summary>点击查看：更严谨的完整检查指令</summary>
+
+```text
+请使用 $codex-antigravity-dialogue 检查当前桌面桥接状态、跨项目能力标志与可见对话列表。
+只做只读检查，不要发送任何测试消息，不要修改配置文件，并区分正向就绪、反向就绪与是否具备跨项目路由能力。
+```
+
+</details>
+
+### 场景 2：发个“暗号”测一下单向能不能收到回复（Echo 连通测试）
+
+**日常一句话说法：**
+```text
+用 $codex-antigravity-dialogue 给空闲的 [填写目标窗口标题或ID] 发个最小 echo 测试，看它能不能原样回过来，别改任何文件。
+```
+
+<details>
+<summary>点击查看：更严谨的单向测试指令</summary>
+
+```text
+请使用 $codex-antigravity-dialogue，向已确认空闲的目标对话 [填写目标对话标题或ID] 发送一次最小 echo 测试。
+请绑定发现到的 (conversationId, title, projectCwd) 元组并将 cwd 设为目标对话的 projectCwd，生成唯一 Request UUID 与测试标记，禁止修改文件或运行实验，收到关联回复后按四层证据阶梯汇报。
+```
+
+</details>
+
+### 场景 3：让对面的窗口帮忙审代码 / 审论文方案（最常用！）
+
+**日常一句话说法：**
+```text
+用 $codex-antigravity-dialogue，把 [填写文件名或路径] 发给空闲的 [反重力 / Codex] 窗口 [填写窗口标题或ID] 做只读审阅。
+让它重点挑一下逻辑漏洞和边界问题，不准改文件、不准跑实验，审完把它的结论拿回来告诉我。
+```
+
+<details>
+<summary>点击查看：带完整任务契约的审阅交接指令</summary>
+
+```text
+请使用 $codex-antigravity-dialogue，将 [填写文件名或模块路径] 交接给空闲的 [反重力 / Codex] 对话 [填写目标对话标题或ID] 进行只读审阅。
+任务范围：仅审查潜在边界条件与逻辑漏洞，严禁修改任何文件、严禁启动训练或额外派单。
+请按 references/handoffs.md 的紧凑模板发送（传入目标对话的 projectCwd 作为 cwd，并要求对方在回复顶部标注 Reply-To: <Request UUID>），取回关联回复后向我汇报审阅结论与验证边界。
+```
+
+</details>
+
+### 场景 4：刚才等超时了，接着看对方回没回（绝不重复派活）
+
+**日常一句话说法：**
+```text
+接着用 $codex-antigravity-dialogue 查一下刚才发出去的那条任务对方回没回，顺着刚才的单号查，千万别重新发一遍。
+```
+
+<details>
+<summary>点击查看：基于台账（Handoff Ledger）的原单续查指令</summary>
+
+```text
+继续使用 $codex-antigravity-dialogue 查询刚才那条已发送请求的回执与目标对话回复。
+请复用上文 Handoff Ledger 中的 Request ID、目标 conversationId 与 targetCwd 原单读取（反重力端调用 read_agent_task 时显式传入目标 cwd），严禁生成新 UUID 重新发送或切换其他路由。
+```
+
+</details>
+
+### 场景 5：测试两边“有来有回”双向都能通
+
+<details>
+<summary>点击展开：双向闭环连通性测试指令</summary>
+
+```text
+请使用 $codex-antigravity-dialogue 执行一次授权的双向桌面连通性测试：
+1. 正向发送唯一标记至目标空闲的反重力对话 [填写反重力对话标题或ID]，要求其原样返回标记并调用 agent_bridge_status 与 list_agent_tasks(target="codex")；
+2. 授权反重力向本 Codex 对话 [填写本对话标题或ID] 发送且仅发送一条带反向标记的回传消息（传入本对话所属的 projectCwd 作为 cwd），发送后立即结束，不要互相等待或回发确认；
+3. 请分别汇报正向关联回复、反向目标发现以及本对话实际收到的反向投递证据。
+```
+
+</details>
 
 ---
 
 <a id="双端架构与非对称路由"></a>
-## 双端架构与非对称路由（Progressive Disclosure）
+## 它是怎么在后台安全传话的？（一目了然的架构图）
 
-本 Skill 遵循按需渐进式加载（Progressive Disclosure）规范：主控入口 [`SKILL.md`](SKILL.md) 负责意图分流与三段式执行协议，仅在需要时按场景加载 `references/` 下的细分指南：
+这个 Skill 采用 **按需加载（Progressive Disclosure）** 设计：平时 AI 只读薄薄一页总控规则 [`SKILL.md`](SKILL.md)，只有真的遇到派活、报错或查兼容时，才会去翻 `references/` 里的对应小册子，既省 Token 又不会看花眼：
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="codex-antigravity-dialogue 双端桌面 Agent 授信通信与任务交接架构" width="100%">
+  <img src="assets/architecture.svg" alt="codex-antigravity-dialogue 让 Codex 与反重力在桌面端直接对话、派活与对答案" width="100%">
 </p>
 
-### 正向与反向链路工具对照表
-
-| 维度 | 正向链路：Codex Desktop → Antigravity Desktop | 反向链路：Antigravity Desktop → Codex Desktop |
-| :--- | :--- | :--- |
-| **出站 MCP 服务** | `antigravity-bridge` | `agent-bridge`（配合 Codex 端 `codex-native-relay` 入站伴侣） |
-| **1. 状态与能力核验** | `antigravity_bridge_status()`（无参数；`desktop.available=true` 证明反重力 Sidecar 可用；当同时返回 `desktop.crossProjectDiscovery=true`、`desktop.receiptProjectFields=true` 与 `outbound.targetCwdRequired=true` 时支持跨项目桌面路由） | `agent_bridge_status()`（必须满足 `sender.status="verified"`；当返回 `codexScope="all-saved-local-projects"` 且 `targetCwdRequired=true` 时支持跨项目 Codex 发现与路由） |
-| **2. 目标发现与元组绑定** | `list_antigravity_conversations(surface="desktop")`（同项目会话排在最前；锁定目标 `(conversationId, title, targetCwd)` 三元组） | `list_agent_tasks(target="codex")`（严禁使用 `claude` 目标；同项目排在最前，锁定目标 `(conversationId, title, targetCwd)` 三元组） |
-| **3. 单次幂等发送** | `send_to_antigravity_conversation(surface="desktop", conversationId, cwd=<targetCwd>, requestId, prompt)`（署名 `Author: Codex`） | `send_to_agent_task(target="codex", conversationId, cwd=<targetCwd>, requestId, prompt)`（英文撰写并署名 `Author: Antigravity`） |
-| **4. 回执与正文取回** | **单工具取回**：`read_antigravity_delivery(surface="desktop", requestId)` 直接返回 `reply_received` 与关联回复内容（跨项目回执保留 `senderCwd` 与 `targetCwd`） | **分步取回（★ 关键非对称点）**：先调 `read_agent_delivery(requestId)` 核实传输状态（`accepted` / `delivered`），再调 `read_agent_task(target="codex", conversationId, cwd=<targetCwd>)` 读取 Codex 实际回复并核对 `Reply-To: <requestId>` |
-
-> [!NOTE]
-> **跨项目能力判定原则：** 未修改版与本地跨项目补丁版桥接器均可能报告 `version="2.3.2"`。Agent **绝不凭版本号或 `cwd` 参数的存在推断跨项目能力**，必须依据状态工具显式返回的能力标志（`desktop.crossProjectDiscovery=true` / `codexScope="all-saved-local-projects"` 与 `targetCwdRequired=true`）启用跨项目工作流；当用户已明确指定跨项目目标与范围时，直接绑定目标的 `targetCwd` 执行，不因目录不同而强制重复确认。
-
-### 仓库与发布包目录结构
-
-```text
-codex-antigravity-dialogue/
-├── SKILL.md                             # 【总控入口】意图识别、三段式协议 (Preflight→Dispatch→Correlate) 与四层汇报规范
-├── LICENSE                              # MIT 许可证（随发布包分发）
-├── agents/
-│   └── openai.yaml                      # Codex 端 UI 展示元数据与默认只读检查提示词
-├── references/                          # 【按需加载指南】不盲读全仓，按阶段动态载入
-│   ├── installation.md                  # 双端安装路径定位、MCP 前置条件与调用方式
-│   ├── handoffs.md                      # 前置五项锁定表、带 Reply-To 契约的紧凑交接模板、双向测试与超时台账 (Handoff Ledger)
-│   ├── diagnostics.md                   # 常见错误码排查矩阵与 scripts/doctor.py 离线诊断说明
-│   └── compatibility.md                 # 版本与能力标志证据边界、工具 Schema 要求与真机集成验收标准
-├── scripts/
-│   ├── doctor.py                        # 【随包分发】Python 3.11+ 纯标准库零联网只读配置/状态/回执脱敏诊断器
-│   └── package.py                       # 【开发者工具】按显式白名单构建 dist/codex-antigravity-dialogue-v0.1.1-dev.zip
-├── assets/
-│   └── architecture.svg                 # 双端桌面 Agent 授信通信与任务交接矢量架构图
-├── evals/
-│   └── scenarios.json                   # 【评估输入集】11 个 Agent 行为评估提示词与预期/禁止判据（仅作 Mock 测试输入，非评测结果）
-└── tests/
-    ├── test_doctor.py                   # 离线诊断器单元测试（禁子进程、禁联网、防私钥泄漏、跨项目能力标志与状态/回执夹具断言）
-    └── test_package.py                  # 发布包白名单校验、Markdown/HTML 链接与锚点完整性、CommonMark 格式与隐私脱敏校验
-```
-
----
-
 <a id="四层证据阶梯"></a>
-## 四层证据阶梯（你在对话中会看到什么）
+### 你在聊天里会看到的“四步实话实说汇报”（四层证据阶梯）
 
-本 Skill 强制 Agent 将 **底层传输证据（Transport Evidence）** 与 **业务任务结论（Task Outcome）** 拆开汇报，杜绝“消息发出去就算做完”的虚假汇报：
+为了让 AI 不再满嘴跑火车，Skill 规定它汇报进度时必须按这 4 层一步步说清楚：
 
-| 证据层级 | 观测到的工具证据 | Agent 允许得出的结论与下一步动作 |
+| 进度到哪一步了 | 底层看到了什么信号 | AI 会怎么老老实实向你汇报 |
 | :--- | :--- | :--- |
-| **L1 · 前置就绪**<br>*(Precondition)* | `desktop.available=true`、`sender.status="verified"`、跨项目能力标志或会话列表可见 | **仅前置条件成立**：尚未发生任何消息发送或回复验证；只读检查到此结束 |
-| **L2 · 传输受理/送达**<br>*(Accepted / Delivered)* | `pending`、`accepted`、`delivered` 或发送超时未决 | **传输进行中或已送达目标线程**：严禁换新 UUID 自动重发；输出 `Handoff Ledger` 并沿原 `requestId` 续查（反向链路需继续调 `read_agent_task(..., cwd=<targetCwd>)`） |
-| **L3 · 关联回复**<br>*(Correlated Reply)* | `reply_received` 或 `read_agent_task` 中出现匹配当前 `requestId` / Marker 的新回复 | **双端会话往返成立**：继续解析回复正文，不得将目标线程中早于当前请求的旧回答误判为本次回复 |
-| **L4 · 任务结论**<br>*(Task Outcome)* | 对方返回审阅结论、提出补充追问或报告执行受阻 | 分类汇报为 `unknown`、`needs input`（对方追问，需补充决策）、`reported complete`（对方声明完成，如实转达但不谎称已独立验证）或 `failed` |
+| **第 1 层 · 连上了吗**<br>*(L1 · Precondition)* | 桥接服务在线、身份验证通过、能刷出窗口列表 | **“桥接已连上，看到了目标窗口”**（仅代表路通了，还没发任何消息） |
+| **第 2 层 · 送到了吗**<br>*(L2 · Accepted / Delivered)* | 状态显示 `pending`、`accepted`、`delivered` 或等待超时 | **“消息已送进对方窗口，对方还在处理中”**（绝不换单号重发；会留下一张台账方便你稍后接着查） |
+| **第 3 层 · 拿到新回信了吗**<br>*(L3 · Correlated Reply)* | 读到了开头带本次专属单号（`Reply-To: <UUID>`）的新回复 | **“已拿到对方针对本次任务的新回复”**（确认不是窗口里上一轮的历史旧话） |
+| **第 4 层 · 活到底干完没**<br>*(L4 · Task Outcome)* | 看对方回复的具体内容是什么 | 如实分 4 种情况告诉你：`unknown`（还没出结果）、`needs input`（对方有疑问等你拍板）、`reported complete`（对方说干完了，原样转达给你）或 `failed`（执行报错） |
 
-当请求在当前轮次处于 `pending` / `accepted` / `delivered` 未决状态时，Agent 会在对话末尾输出标准交接台账（**Handoff Ledger**），方便下一轮直接说“继续”即可无损恢复：
+如果对方正在长考、这一轮还没回完，AI 会在回复末尾给你留一张像快递单一样的 **交接小台账（Handoff Ledger）**，下一轮你只要说一句“继续”，它就能无缝接上：
 
 ```text
 Handoff Ledger:
@@ -136,63 +218,47 @@ Handoff Ledger:
 - Task Outcome: unknown
 ```
 
----
+<details>
+<summary><strong>🔧 开发者进阶：点击展开“正向 / 反向底层 MCP 工具对照表”与“跨项目路由规则”</strong></summary>
 
-<a id="按场景使用指令库"></a>
-## 按场景使用指令库（复制即用）
+<br/>
 
-> [!TIP]
-> 实际发送消息前必须明确目标对话与任务授权；只读检查与故障诊断不会发送任何测试消息，也不会修改配置文件。
+| 步骤 | 正向：Codex 桌面端 → 反重力桌面端 | 反向：反重力桌面端 → Codex 桌面端 |
+| :--- | :--- | :--- |
+| **使用的 MCP 服务** | `antigravity-bridge` | `agent-bridge`（配合 Codex 端 `codex-native-relay` 接收伴侣） |
+| **1. 查状态与跨项目能力** | `antigravity_bridge_status()`（无参数；`desktop.available=true` 代表能连反重力；同时返回 `desktop.crossProjectDiscovery=true`、`desktop.receiptProjectFields=true` 与 `outbound.targetCwdRequired=true` 时支持跨项目派活） | `agent_bridge_status()`（需满足 `sender.status="verified"`；返回 `codexScope="all-saved-local-projects"` 且 `targetCwdRequired=true` 时支持跨项目找 Codex 窗口） |
+| **2. 找窗口与绑定目录** | `list_antigravity_conversations(surface="desktop")`（同项目窗口排最前；锁定 `(conversationId, title, targetCwd)`） | `list_agent_tasks(target="codex")`（只用 `codex`，不用 `claude`；锁定 `(conversationId, title, targetCwd)`） |
+| **3. 发任务（只发一次）** | `send_to_antigravity_conversation(surface="desktop", conversationId, cwd=<targetCwd>, requestId, prompt)`（署名 `Author: Codex`） | `send_to_agent_task(target="codex", conversationId, cwd=<targetCwd>, requestId, prompt)`（英文写任务单并署名 `Author: Antigravity`） |
+| **4. 拿回执与读正文** | **一步到位**：`read_antigravity_delivery(surface="desktop", requestId)` 直接返回 `reply_received` 和回复正文 | **分两步走（★ 关键区别）**：先调 `read_agent_delivery(requestId)` 确认已送达（`delivered`），再调 `read_agent_task(target="codex", conversationId, cwd=<targetCwd>)` 去窗口读正文并核对 `Reply-To: <requestId>` |
 
-<details open>
-<summary><strong>1. 只读连接状态与跨项目能力检查（不发消息、不改配置）</strong></summary>
-
-```text
-请使用 $codex-antigravity-dialogue 检查当前桌面桥接状态、跨项目能力标志与可见对话列表。
-只做只读检查，不要发送任何测试消息，不要修改配置文件，并区分正向就绪、反向就绪与是否具备跨项目路由能力。
-```
+> **关于跨项目派活的判定：** 无论是原版还是带跨项目补丁的桥接服务，版本号可能都显示 `2.3.2`。Skill **绝不会只看版本号就瞎猜支持跨项目**，而是严格检查状态工具是否返回了上面的跨项目能力标志；一旦确认支持，派活和读回复时都会自动传入目标窗口自己的 `targetCwd`。
 
 </details>
 
 <details>
-<summary><strong>2. 单向最小 Echo 连通性测试（支持同项目或已授权跨项目目标）</strong></summary>
+<summary><strong>📂 点击展开：仓库文件夹与文件结构说明</strong></summary>
 
 ```text
-请使用 $codex-antigravity-dialogue，向已确认空闲的目标对话 [填写目标对话标题或ID] 发送一次最小 echo 测试。
-请绑定发现到的 (conversationId, title, projectCwd) 元组并将 cwd 设为目标对话的 projectCwd，生成唯一 Request UUID 与测试标记，禁止修改文件或运行实验，收到关联回复后按四层证据阶梯汇报。
-```
-
-</details>
-
-<details>
-<summary><strong>3. 双向闭环连通性测试（分别验证正向回复、反向发现与反向投递）</strong></summary>
-
-```text
-请使用 $codex-antigravity-dialogue 执行一次授权的双向桌面连通性测试：
-1. 正向发送唯一标记至目标空闲的反重力对话 [填写反重力对话标题或ID]，要求其原样返回标记并调用 agent_bridge_status 与 list_agent_tasks(target="codex")；
-2. 授权反重力向本 Codex 对话 [填写本对话标题或ID] 发送且仅发送一条带反向标记的回传消息（传入本对话所属的 projectCwd 作为 cwd），发送后立即结束，不要互相等待或回发确认；
-3. 请分别汇报正向关联回复、反向目标发现以及本对话实际收到的反向投递证据。
-```
-
-</details>
-
-<details>
-<summary><strong>4. 跨端只读代码/文档审阅交接（紧凑任务契约）</strong></summary>
-
-```text
-请使用 $codex-antigravity-dialogue，将 [填写文件名或模块路径] 交接给空闲的 [反重力 / Codex] 对话 [填写目标对话标题或ID] 进行只读审阅。
-任务范围：仅审查潜在边界条件与逻辑漏洞，严禁修改任何文件、严禁启动训练或额外派单。
-请按 references/handoffs.md 的紧凑模板发送（传入目标对话的 projectCwd 作为 cwd，并要求对方在回复顶部标注 Reply-To: <Request UUID>），取回关联回复后向我汇报审阅结论与验证边界。
-```
-
-</details>
-
-<details>
-<summary><strong>5. 超时后沿原单继续查询（严禁重复派单）</strong></summary>
-
-```text
-继续使用 $codex-antigravity-dialogue 查询刚才那条已发送请求的回执与目标对话回复。
-请复用上文 Handoff Ledger 中的 Request ID、目标 conversationId 与 targetCwd 原单读取（反重力端调用 read_agent_task 时显式传入目标 cwd），严禁生成新 UUID 重新发送或切换其他路由。
+codex-antigravity-dialogue/
+├── SKILL.md                             # 【总控入口】AI 最先读的 3 步传话流程与 4 层汇报规矩
+├── LICENSE                              # MIT 开源许可证
+├── agents/
+│   └── openai.yaml                      # Codex 桌面端技能卡片名称与默认提示词配置
+├── references/                          # 【按需翻阅的小册子】平时不占上下文，用到哪步翻哪本
+│   ├── installation.md                  # 怎么装到两边软件、需要哪些 MCP 前置条件
+│   ├── handoffs.md                      # 派活前核对哪 5 件事、标准任务单模板、超时台账格式
+│   ├── diagnostics.md                   # 遇到报错码怎么查、怎么用 doctor.py 体检
+│   └── compatibility.md                 # 哪些场景已真机实测、底层工具参数要求
+├── scripts/
+│   ├── doctor.py                        # 【随包自带】零联网、自动打码的本地配置与回执体检脚本
+│   └── package.py                       # 【打包脚本】一键生成干净的 dist/*.zip 安装包
+├── assets/
+│   └── architecture.svg                 # 页面上方的可视化工作流架构图
+├── evals/
+│   └── scenarios.json                   # 11 个典型防翻车测试场景（Mock 评估输入集）
+└── tests/
+    ├── test_doctor.py                   # 体检脚本单元测试（验证不联网、不泄密、诊断码准确）
+    └── test_package.py                  # 打包白名单、Markdown 链接锚点与隐私脱敏测试
 ```
 
 </details>
@@ -200,48 +266,48 @@ Handoff Ledger:
 ---
 
 <a id="零联网只读诊断"></a>
-## 零联网只读诊断（`scripts/doctor.py`）
+## 连不上怎么办？本地一键体检（`scripts/doctor.py`）
 
-仓库随附的 [`scripts/doctor.py`](scripts/doctor.py) 基于 **Python 3.11+ 纯标准库**（`tomllib`、`json`、`pathlib` 等），专门用于确定性地检查本地配置文件与已导出的状态/回执 JSON：
+遇到“找不到桥接工具”“发不出去”或“不知道反向通道开没开”时，不用把配置文件发给别人看。仓库自带了一个用 **Python 3.11+ 纯标准库**写成的本地体检小工具 [`scripts/doctor.py`](scripts/doctor.py)：
 
-- **绝对安全边界**：不启动任何子进程、不发起任何网络连接、不发送测试消息、不修改任何配置文件。
-- **隐私脱敏保护**：输出报告自动剥离配置文件中的私有路径、环境变量、Token、原始报错文本及会话内容，仅回显标准诊断码（如 `MODULE_NOT_FOUND`、`ANTIGRAVITY_SENDER_UNVERIFIED`、`ANTIGRAVITY_TARGET_CWD_REQUIRED`、`ANTIGRAVITY_TARGET_CWD_MISMATCH`、`CROSS_PROJECT_CAPABILITY_REPORTED`、`DELIVERED_AWAITING_TASK_READ`），并显式标注 `"live_probe_performed": false` 与 `"task_completion": "not_verified"`。
+- **绝对安全**：不联网、不启动后台程序、不乱发测试消息、绝对不改动你的任何配置文件。
+- **自动给隐私打码**：体检报告会自动抹掉你电脑上的私人文件夹路径、环境变量、密钥 Token 和聊天内容，只告诉你标准诊断码（比如“缺哪个模块”“目标项目路径没传对”）。
 
-在仓库根目录或已安装的 Skill 目录中执行（将占位符替换为实际文件路径）：
+在仓库目录下打开终端就能直接跑（把尖括号换成你电脑上的实际文件路径）：
 
 ```powershell
-# 1. 检查 Codex 端 TOML 配置与桥接入口文件是否存在
+# 1. 检查 Codex 端的 config.toml 配置文件和桥接入口在不在
 python scripts/doctor.py --host codex --config "<active-codex-config.toml>"
 
-# 2. 检查反重力端 MCP JSON 配置与 supervisor/worker 入口文件
+# 2. 检查反重力端的 mcp_config.json 配置文件和桥接入口在不在
 python scripts/doctor.py --host antigravity --config "<active-antigravity-mcp_config.json>"
 
-# 3. 离线解析已导出的状态（含跨项目能力标志）与反向中继 JSON
+# 3. 离线检查已导出的状态 JSON（看看正反向通道和跨项目功能开没开）
 python scripts/doctor.py --host codex --status "<status.json>" --relay-status "<relay-status.json>"
 
-# 4. 校验投递回执是否与原 Request UUID 匹配并判断所处传输阶段
+# 4. 检查某张回执 JSON 跟你的任务单号对不对得上、卡在哪一步了
 python scripts/doctor.py --host codex --delivery "<receipt.json>" --request-id "<original-request-id>"
 ```
 
-退出码说明：`0` 表示已完成检查（可能包含 `unknown` 待确认项）；`1` 表示至少一项检查明确失败（`overall="blocked"`）；`2` 表示输入文件不可读或格式非法。完整错误码对照表见 [桥接诊断指南](references/diagnostics.md)。
+返回值也很直观：`0` 代表检查跑完（里面可能会标出待确认的 `unknown` 项）；`1` 代表抓到了明确的阻塞问题（`overall="blocked"`）；`2` 代表传入的文件路径不对或格式损坏。常见报错怎么修可以直接查 [故障排查指南](references/diagnostics.md)。
 
 ---
 
 <a id="兼容范围与验证矩阵"></a>
-## 兼容范围与验证矩阵
+## 哪些功能已经过真机实测？（版本与验证边界）
 
-本仓库严格区分**历史实机通信证据**、**本仓库内执行的离线单元测试**、**未执行的 Agent 行为评估提示集**以及**独立的未公开桥接运行时测试**，不将不同层级的检查混为一谈（详见 [兼容与证据说明](references/compatibility.md)）：
+我们坚持“**测过什么就说什么，没测过的不吹牛**”。以下是目前各项能力的真机验证状态与使用边界（详见 [兼容与证据说明](references/compatibility.md)）：
 
-| 维度 / 检查类别 | 适用范围与位置 | 已验证事实与明确边界 |
+| 功能场景 / 测试项 | 适用条件 | 当前真实状态与边界说明 |
 | :--- | :--- | :--- |
-| **1. 同项目桌面双向实机通信** | 发送方与接收方位于同一已验证项目目录（`sender.cwd == targetCwd`） | **已实机验证（2026-11-16，Windows）**：基于本地兼容修正的 `bridge 2.3.2` 完成正向关联回复与反向投递 |
-| **2. 跨项目桌面正向实机通信**<br>*(Codex → Antigravity)* | 本地补丁版 `bridge 2.3.2`（`desktop.crossProjectDiscovery=true`、`receiptProjectFields=true`、`outbound.targetCwdRequired=true`） | **已实机验证（2026-11-17，Windows）**：Codex 跨工作区发现目标反重力桌面会话、传入目标 `projectCwd` 发送并成功取回关联 `reply_received` 回复 |
-| **3. 跨项目桌面反向路由**<br>*(Antigravity → Codex)* | 本地补丁版 `bridge 2.3.2`（`codexScope="all-saved-local-projects"`、`targetCwdRequired=true`） | **由独立的未公开本地桥接运行时测试覆盖**（验证 `isSameProject` 排序、`read_agent_task` 与 `send_to_agent_task` 目标 `cwd` 校验及双路径回执）；**尚未单独执行由反重力主动发起的跨项目实机反向发送验证** |
-| **4. 上游未修改版桥接 / 其他环境** | 未包含本地运行时补丁的桥接安装、其他操作系统或不同 Desktop 构建版本 | 无跨项目能力标志时仅限同项目工作流；**本地桥接运行时补丁未发布至上游且不随本 Skill 捆绑，安装本 Skill 不会升级底层桥接服务** |
-| **5. 本仓库离线单元测试**<br>*([`tests/test_doctor.py`](tests/test_doctor.py) · [`tests/test_package.py`](tests/test_package.py))* | 本仓库内通过 `unittest` 自动执行（GitHub Actions 覆盖 Windows/Linux 与 Python 3.11/3.13） | 使用离线夹具验证 `doctor.py` 的配置/状态/跨项目能力标志/回执解析、禁子进程/禁联网约束、脱敏输出、发布包白名单与文档链接/格式；**不连接真实 Agent 或在线桥接** |
-| **6. Agent 行为评估提示集**<br>*([`evals/scenarios.json`](evals/scenarios.json))* | 11 个结构化场景（含只读检查、歧义拦截、超时续查、忙状态保护、身份未验、追问非完成、标准交接、防回拨、旧回复防误读、已授权跨项目发送、无跨项目能力运行时拦截） | **仅提供评估输入提示词与 `expected` / `forbidden` 预期判据，不是已执行的模型评测结果，也不证明模型在真实会话中的指令遵循率**；评估时须使用 Mock 工具返回，切勿直接发往生产对话 |
+| **1. 同一个项目内的双向对话**<br>*(Codex ↔ 反重力)* | 两边窗口打开的是同一个项目文件夹（`sender.cwd == targetCwd`） | ✅ **已真机实测通过（2026-11-16，Windows）**：基于本地兼容修正的 `bridge 2.3.2` 完成正向派活回复与反向回传 |
+| **2. 跨不同项目的正向派活**<br>*(Codex → 反重力)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `crossProjectDiscovery` 等标志） | ✅ **已真机实测通过（2026-11-17，Windows）**：Codex 能发现其他项目的反重力窗口、带上目标目录发任务并拿回关联回复 |
+| **3. 跨不同项目的反向派活**<br>*(反重力 → Codex)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `codexScope="all-saved-local-projects"`） | 🧪 **已由底层桥接运行时测试覆盖**（验证了跨项目列表排序、带目标 `cwd` 读/发与回执）；**尚未单独跑过由反重力主动发起的跨项目真机反向发送** |
+| **4. 未打跨项目补丁的原版桥接** | 原版 `codex-mcp-bridge` 或未开启跨项目标志的环境 | ℹ️ 仅支持**同一项目文件夹内**的窗口互发；**安装本 Skill 只提供 AI 操作规范，不会自动升级你的底层桥接服务** |
+| **5. 仓库自带的 32 项自动化测试**<br>*([`tests/test_doctor.py`](tests/test_doctor.py) · [`tests/test_package.py`](tests/test_package.py))* | 本地 `unittest` 及 GitHub Actions（Windows/Linux · Python 3.11/3.13） | ✅ **每次提交自动运行**：测试 `doctor.py` 体检逻辑、禁联网/防泄密保护、打包白名单、文档链接与隐私扫描（使用离线模拟数据，不连真机） |
+| **6. 11 个防翻车场景评估集**<br>*([`evals/scenarios.json`](evals/scenarios.json))* | 涵盖只读检查、超时续查、忙窗口保护、跨项目派活、防死循环等 11 个考题 | 📋 **仅作为测试题库与评分标准**（供配合 Mock 工具测试模型表现，请勿直接拿去发给正在干活的生产窗口） |
 
-开发者在仓库根目录运行离线测试与打包：
+如果你想在本地跑一遍全部单元测试或重新打包，只需两行命令：
 
 ```powershell
 python -m unittest discover -s tests -v
@@ -250,32 +316,23 @@ python scripts/package.py
 
 ---
 
-## 模块阅读导航
+## 文档导航与致谢
 
-| 文件路径 | 角色定位 | 核心内容说明 |
+| 想看什么内容 | 点这里直达 | 里面写了什么 |
 | :--- | :--- | :--- |
-| [`SKILL.md`](SKILL.md) | **总控入口** | 任务意图识别、三段式执行协议（`Preflight → Dispatch → Correlate`）、跨项目能力标志判定与四层证据汇报规范 |
-| [`references/installation.md`](references/installation.md) | **安装与前置指南** | 双端 Skill 目录定位、MCP 桥接服务前置条件与同项目/跨项目运行时边界 |
-| [`references/handoffs.md`](references/handoffs.md) | **交接与测试协议** | 前置五项锁定清单、`(conversationId, title, targetCwd)` 元组绑定、带 `Reply-To: <UUID>` 的紧凑任务模板与 `Handoff Ledger` 台账模板 |
-| [`references/diagnostics.md`](references/diagnostics.md) | **故障排查与离线诊断** | 常见错误码（含跨项目 `ANTIGRAVITY_TARGET_CWD_*`）排查表、`scripts/doctor.py` 参数说明与退出码 |
-| [`references/compatibility.md`](references/compatibility.md) | **兼容与证据边界** | 同项目/跨项目实机验证范围、能力标志判定规则、双端必需 MCP 工具 Schema 列表与集成验收准则 |
-| [`scripts/doctor.py`](scripts/doctor.py) | **只读脱敏诊断脚本** | Python 3.11+ 标准库本地配置、跨项目状态标志与回执 JSON 检查器 |
+| **AI 总控规则** | [`SKILL.md`](SKILL.md) | 每次派活必走的 3 步流程（`Preflight → Dispatch → Correlate`）与 4 层实话实说汇报规矩 |
+| **怎么安装与配环境** | [`references/installation.md`](references/installation.md) | Codex 与反重力的安装位置、底层 MCP 桥接服务要求 |
+| **标准任务单与台账模板** | [`references/handoffs.md`](references/handoffs.md) | 派活前必查的 5 件事、带 `Reply-To` 的任务单格式、超时记账模板 |
+| **报错排查字典** | [`references/diagnostics.md`](references/diagnostics.md) | 常见错误码是什么意思、怎么用 `scripts/doctor.py` 一键体检 |
+| **版本兼容与工具参数** | [`references/compatibility.md`](references/compatibility.md) | 同项目/跨项目能力标志怎么看、两边必需的 MCP 工具参数表 |
 
----
-
-## 设计参考与致谢
-
-本 Skill 仅借鉴以下项目的工作流组织思想，未复制或捆绑任何第三方运行代码：
-
-- **[Agent Relay skills](https://github.com/AgentWorkforce/skills)**：接收方发现、消息交换与任务交接组织模式。
-- **[Anthropic skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)**：触发条件设计、按需渐进式加载（Progressive Disclosure）与场景化评估设计。
-- **[Codex MCP Bridge](https://github.com/buidangminh23/codex-mcp-bridge)**：本 Skill 对接的底层 MCP 桥接项目（需独立安装与维护）。
+**设计致谢：** 本项目的工作流组织思路借鉴了 [Agent Relay skills](https://github.com/AgentWorkforce/skills)（会话发现与交接设计）与 [Anthropic skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)（按需加载与场景评估设计），底层对接 [Codex MCP Bridge](https://github.com/buidangminh23/codex-mcp-bridge)（需独立安装）。本仓库不包含任何第三方运行代码。
 
 ---
 
 <div align="center">
 
 **[MIT License](LICENSE)** · Copyright (c) 2026 [henkuaia](https://github.com/henkuaia)<br/>
-<sub>本仓库及随附发布包采用 MIT 许可证；底层桥接与宿主软件遵循其各自许可协议。</sub>
+<sub>本仓库及随附发布包采用 MIT 许可证；底层桥接服务与桌面软件遵循其各自许可协议。</sub>
 
 </div>
