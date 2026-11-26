@@ -13,13 +13,17 @@
 [![Tests](https://img.shields.io/badge/Verification-32_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
-<br/>
+<br/><br/>
+
+<img src="assets/architecture.svg" alt="Codex 与 Google Antigravity（反重力）桌面端双向传话与任务交接示意" width="860">
+
+<br/><br/>
 
 [**30 秒看懂它是干嘛的**](#30-秒看懂它是干嘛的) ·
 [**防住哪 4 种翻车**](#为什么需要本-skill) ·
 [**3 步快速安装**](#快速安装到两端宿主) ·
 [**日常指令（复制即用）**](#按场景使用指令库) ·
-[**工作原理与架构图**](#双端架构与非对称路由) ·
+[**工作流程**](#双端架构与非对称路由) ·
 [**连不上？一键体检**](#零联网只读诊断) ·
 [**验证与兼容说明**](#兼容范围与验证矩阵)
 
@@ -186,13 +190,26 @@ python scripts/package.py
 ---
 
 <a id="双端架构与非对称路由"></a>
-## 它是怎么在后台安全传话的？（一目了然的架构图）
+## 它是怎么在后台安全传话的？
 
-这个 Skill 采用 **按需加载（Progressive Disclosure）** 设计：平时 AI 只读薄薄一页总控规则 [`SKILL.md`](SKILL.md)，只有真的遇到派活、报错或查兼容时，才会去翻 `references/` 里的对应小册子，既省 Token 又不会看花眼：
+这个 Skill 采用主流 Agent Skills 的 **按需加载（Progressive Disclosure）** 设计：平时 AI 只加载薄薄一页总控规则 [`SKILL.md`](SKILL.md)，只有真的遇到派活、报错或查兼容时，才会去翻 `references/` 里的对应小册子，既省上下文又不会看花眼。
 
-<p align="center">
-  <img src="assets/architecture.svg" alt="codex-antigravity-dialogue 让 Codex 与反重力在桌面端直接对话、派活与对答案" width="100%">
-</p>
+当你发起一次跨窗口派活时，后台按下面的顺序走完一次闭环：
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as 你
+    participant A as 当前窗口 (如 Codex)
+    participant B as 对面窗口 (如 反重力)
+
+    User->>A: “把 trainer.py 发给‘实验审阅’窗口检查一下”
+    Note over A: 第 1 步：先认门 (Stage 1)<br/>查桥接状态，按 (窗口ID + 标题 + 项目路径)<br/>锁死空闲目标，不打断忙窗口
+    A->>B: 第 2 步：一单一号派过去 (Stage 2)<br/>附带唯一单号 UUID、任务范围与禁止修改边界
+    Note over B: 在自己窗口内独立完成审阅<br/>回复开头标上 Reply-To: <单号>
+    A->>B: 第 3 步：对号拿回信 (Stage 3)<br/>读取匹配本次单号的新回复 (不误读旧历史)
+    A->>User: 按“四步实话实说”汇报结果<br/>(若对方还在忙，留一张小台账方便下次接着查)
+```
 
 <a id="四层证据阶梯"></a>
 ### 你在聊天里会看到的“四步实话实说汇报”（四层证据阶梯）
