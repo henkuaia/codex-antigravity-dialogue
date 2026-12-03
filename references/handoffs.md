@@ -16,7 +16,8 @@ Before invoking `send_to_antigravity_conversation` or `send_to_agent_task`, veri
 ```text
 Author: <Codex or Antigravity>, acting on the user's authorized request.
 Request: <same UUID used in the tool call>
-Project: <verified absolute targetCwd>
+Recipient workspace: <verified absolute targetCwd; this is the tool cwd>
+Task paths: <authorized input/output paths; may differ from recipient workspace>
 Task: <specific requested action and scope; read-only or edits>
 Context: <only relevant facts, file paths, and unresolved questions>
 Constraints: <user exclusions and permissions that affect this task>

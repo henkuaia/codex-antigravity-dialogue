@@ -102,8 +102,9 @@ class PackageTests(unittest.TestCase):
             r"(?i)/Users/[a-z0-9_.-]+/",
             r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\b",
         )
+        binary_suffixes = {".zip", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"}
         for path in ROOT.rglob("*"):
-            if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts or path.suffix == ".zip":
+            if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts or path.suffix.lower() in binary_suffixes:
                 continue
             text = path.read_text(encoding="utf-8")
             for pat in forbidden_patterns:

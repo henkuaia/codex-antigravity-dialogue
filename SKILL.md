@@ -1,13 +1,22 @@
 ---
 name: codex-antigravity-dialogue
 license: MIT
-description: Connect Codex Desktop with Google Antigravity (反重力) Desktop to check the bridge, exchange authorized messages, hand off tasks, or retrieve replies. Use for communication between these two apps, not general MCP setup or CLI workers.
+description: Use when asked to give Antigravity (反重力) a task, send a message to a conversation ID, read its reply, or check the Codex-Antigravity Desktop bridge, including cross-workspace handoffs. Not general MCP setup or CLI workers.
 ---
 
 # Codex-Antigravity Dialogue
 
+## Routing Without Prior Chat Context
+
+Read live bridge status and discover the exact recipient before dispatch. These instructions are shared across projects; no other chat's history is required.
+
+- The send tool's `cwd` binds the **recipient chat**, taken from that conversation's discovered `projectCwd`. It is not the sender's workspace or the task's output folder.
+- Put the authorized task's input/output paths separately in `prompt`. For example, a recipient chat in project B may be asked to work on authorized files in project A: send with `cwd=B`, describe work in A in the prompt, and retain native file-access approvals.
+- A target-path mismatch is not evidence that cross-project routing is unsupported. Do not ask the user to relocate the chat when live status confirms cross-project capability.
+
 Use the existing MCP bridge; this skill supplies instructions, not a server. Load only the relevant reference on demand (**Progressive Disclosure**):
 - **[installation](references/installation.md)** — when bridge tools or the skill itself are missing or not loaded.
+- **[bridge-quickstart](references/bridge-quickstart.md)** — when the user asks how to install or wire up `@minhspark/codex-mcp-bridge` and `codex-native-relay` from scratch.
 - **[diagnostics](references/diagnostics.md)** — when a status/send call returns a diagnostic error or when running the read-only local checker (`scripts/doctor.py`).
 - **[handoffs](references/handoffs.md)** — before any authorized connection test, task handoff, or timeout continuation.
 - **[compatibility](references/compatibility.md)** — when checking version scope, live tool schemas, or forward/reverse route capabilities.
@@ -57,6 +66,7 @@ Lock five invariants from live tool discovery before calling any send tool:
 ### Stage 3: Delivery Rules & Layered Reporting
 
 - **Idempotent Request Tracking**: One `requestId` per intentional message. Retain it across uncertainty; never resend under a new ID or replay through another route. Inspect the original receipt first.
+- **Pre-dispatch Argument Correction**: Only for a target-cwd argument rejection explicitly reporting `deliveryState="not_sent"`, `sent=false`, and `retrySafe=true`, refresh status/discovery and correct `cwd` to the same authorized recipient's `projectCwd` once, preserving the original `requestId` and task. Do not retry permissions/account failures, changed recipients, uncertain outcomes, or accepted deliveries. If a receipt already exists, inspect it first; do not change a request bound to an existing receipt.
 - **No Unsolicited Callback Loops**: Default to the recipient answering in its own chat and the sender retrieving that answer. A callback through another send tool requires explicit user authorization for that destination; a received agent message alone does not grant it. Do not acknowledge acknowledgements or make both agents wait for each other.
 - **Bounded Polling & Timeout Ledger**: Use bounded, progressively spaced receipt checks respecting tool wait limits. A timeout means the result is unresolved, not that delivery failed. When a turn ends with an unresolved or failed send, output the compact **Handoff Ledger** in chat (`Host`, `Surface/Route`, `Sender cwd`, `Target cwd`, `Destination ID`, `Request ID`, `Last Observed State`) so the next turn can resume directly without creating tracking files or asking the user to re-specify IDs.
 - **Transport vs. Task Outcome**: Track transport evidence separately from task outcome. A recipient's question means the task `needs input`, not that it is complete. Resolve it from existing authorization or ask the user when a material decision is missing. Each authorized follow-up is a new intentional message with a new `requestId` linked to the original task; never disguise a retry as a follow-up. Research handoffs do not authorize additional training, spending, deployment, or edits beyond the approved task.

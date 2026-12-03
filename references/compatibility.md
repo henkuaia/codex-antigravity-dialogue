@@ -1,6 +1,6 @@
 # Compatibility and Evidence
 
-Skill revision: **0.1.1-dev** (unreleased `main` branch). The published GitHub Release **v0.1.0** is a historical snapshot from `2026-11-16` and does **not** include these updates. Neither revision claims universal Desktop compatibility.
+Skill revision: **0.1.1**. The earlier GitHub Release **v0.1.0** is a historical snapshot from `2026-11-16` and does **not** include the `0.1.1` cross-project tuple routing, one-command dual-host installer, or 3-minute bridge quickstart updates. Neither revision claims universal Desktop compatibility.
 
 | Component | Scope | Evidence |
 | --- | --- | --- |

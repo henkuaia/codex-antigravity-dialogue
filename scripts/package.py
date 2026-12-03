@@ -5,12 +5,13 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.1-dev"
+VERSION = "0.1.1"
 RUNTIME_FILES = (
     "SKILL.md",
     "LICENSE",
     "agents/openai.yaml",
     "references/installation.md",
+    "references/bridge-quickstart.md",
     "references/diagnostics.md",
     "references/handoffs.md",
     "references/compatibility.md",

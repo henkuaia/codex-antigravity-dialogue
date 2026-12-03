@@ -3,14 +3,18 @@
 # codex-antigravity-dialogue
 
 **让 OpenAI Codex 与 Google Antigravity（反重力）在桌面端直接对话、互相审代码与交接任务的 Agent Skill**<br/>
-*不用在两个软件间手动复制粘贴 · 找准窗口不发串门 · 超时不乱重发 · 分清“消息送到”与“活干完了” · 附带本地一键体检*
+*Windows / macOS 原生窗口直连 · 不用换新客户端 · 免提前挂后台 `wait` 随叫随醒 · 防串门 / 防重发 / 防假报完成*
 
-[![Revision](https://img.shields.io/badge/Revision-main_(0.1.1--dev)-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/commits/main)
-[![Historical Release](https://img.shields.io/badge/Historical_Release-v0.1.0-64748b?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.0)
+<p>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
+[![Release](https://img.shields.io/badge/Release-v0.1.1-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.1)
 [![Agent Skills](https://img.shields.io/badge/Standard-SKILL.md-0d9488?style=flat-square)](SKILL.md)
 [![Hosts](https://img.shields.io/badge/Desktop_Hosts-Codex_%E2%86%94_Antigravity-7c3aed?style=flat-square)](#双端架构与非对称路由)
+[![One-Click Install](https://img.shields.io/badge/Installer-Dual--Host_1--Command-0284c7?style=flat-square)](#快速安装到两端宿主)
 [![Offline Doctor](https://img.shields.io/badge/Doctor_CLI-Python_3.11%2B_Stdlib-d97706?style=flat-square)](#零联网只读诊断)
-[![Tests](https://img.shields.io/badge/Verification-32_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
+[![Tests](https://img.shields.io/badge/Verification-36_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
 <br/><br/>
@@ -20,8 +24,9 @@
 <br/><br/>
 
 [**30 秒看懂它是干嘛的**](#30-秒看懂它是干嘛的) ·
+[**生态定位对比**](#和其他多-agent-协作方案有什么区别) ·
 [**防住哪 4 种翻车**](#为什么需要本-skill) ·
-[**3 步快速安装**](#快速安装到两端宿主) ·
+[**3 分钟从零跑通**](#快速安装到两端宿主) ·
 [**日常指令（复制即用）**](#按场景使用指令库) ·
 [**工作流程**](#双端架构与非对称路由) ·
 [**连不上？一键体检**](#零联网只读诊断) ·
@@ -51,6 +56,19 @@ AI 就会自动帮你把下面 3 件事办妥：
 
 ---
 
+<a id="和其他多-agent-协作方案有什么区别"></a>
+## 和其他多 Agent 协作方案有什么区别？（精准生态位）
+
+不想为了多 Agent 协作专门换一个新客户端（何况很多 GUI 总控台只支持 Mac），也不想每次提前在反重力窗口里手动挂一条后台 `wait` 监听进程——如果你只想要在 **Windows / macOS 原生桌面窗口**里，临时起意说一句人话，就能**直接点名推醒对面空闲窗口**帮你审代码、且绝不打断正在跑实验的窗口，这个 Skill 就是为你准备的：
+
+| 方案类型 | 代表做法 | 适合谁 | 本 Skill（`codex-antigravity-dialogue`）的差异化切口 |
+| :--- | :--- | :--- | :--- |
+| **独立 GUI 总控客户端** | 原生桌面多 Agent 编排器（如 macOS 端 Chief） | 习惯在单一新客户端里集中管理多个 CLI/桌面会话的 Mac 用户 | **不挑系统（Windows 真机打通）+ 不换壳子**：100% 留在你熟悉的 Codex Desktop 与反重力官方界面里直接对话 |
+| **本地文件邮箱 / 门铃总线** | JSONL 离线 `mail` + 接收方挂起后台 `wait` 监听（如 `cpr`） | 多 Provider 隔离、多 Agent 广播签收、不想向外部进程推消息的场景 | **反重力端免提前挂 `wait`、随叫随醒**：走 MCP Bridge 原生桌面直连，对面窗口哪怕静静躺着没挂任何后台进程，也能一句话直接点名唤醒并取回结果 |
+| **裸调底层 MCP Bridge** | 只装了 `codex-mcp-bridge`，没配行为协议 Skill | 手动指定底层工具名与全部参数的调试场景 | **补齐防翻车护栏**：自动锁死 `(窗口ID, 标题, 项目目录)`、防打断忙窗口、超时留台账防重发、严格区分 `accepted` 与“活真干完” |
+
+---
+
 <a id="为什么需要本-skill"></a>
 ## 为什么需要本 Skill？（帮你防住 4 种最常见的 AI 传话翻车）
 
@@ -66,34 +84,46 @@ AI 就会自动帮你把下面 3 件事办妥：
 ---
 
 <a id="快速安装到两端宿主"></a>
-## 3 步快速安装（两边软件装同一份即可）
+## 3 分钟从零跑通（底层 Bridge + 双端一键安装）
 
-> [!NOTE]
-> **安装前准备：** 本仓库是给 AI 看的 **工作流指令包 + 本地体检脚本（Skill）**，不是底层 MCP 服务器本身。使用前请确保你电脑上已配好 Codex 与反重力之间的 MCP 桥接服务（目前请直接克隆当前 `main` 分支 `0.1.1-dev` 安装，不要下载早期 `v0.1.0` 历史快照 ZIP）。
+### 第 1 步：配好底层 MCP 桥接服务（已装过可跳过）
 
-### 第 1 步：克隆仓库并打包（生成纯净的 8 文件安装包）
+本仓库提供给 AI 执行的 **通信协议护栏 + 本地体检工具**，底层桌面传输由开源的 [`@minhspark/codex-mcp-bridge`](https://github.com/buidangminh23/codex-mcp-bridge)（需 Node.js `>= 22.13`）提供。首次使用只需 3 条命令注册双端服务（完整配置模板与排障见 [3 分钟 MCP Bridge 保姆级指南](references/bridge-quickstart.md)）：
+
+```powershell
+npm install -g @minhspark/codex-mcp-bridge
+antigravity-mcp-bridge-install
+codex-native-relay-install
+```
+
+*(注册完成后重启一次 Codex Desktop 与反重力 Desktop，使新注册的 MCP 服务生效。)*
+
+### 第 2 步：一行命令把本 Skill 同步装进两端软件
+
+克隆本仓库后，直接运行自带的跨平台双端安装脚本 [`scripts/install_skill.py`](scripts/install_skill.py)（纯 Python 3.11+ 标准库，自动把白名单文件同步进 Codex 与反重力的 `skills` 目录，并顺带做一次零联网配置预检）：
 
 ```powershell
 git clone https://github.com/henkuaia/codex-antigravity-dialogue.git
 cd codex-antigravity-dialogue
-python scripts/package.py
-# 会在 dist/ 目录下生成：dist/codex-antigravity-dialogue-v0.1.1-dev.zip
+python scripts/install_skill.py --target both --check-bridge
 ```
 
-### 第 2 步：放到 Codex 和反重力的 `skills` 文件夹里
+<details>
+<summary>点击查看：默认安装路径或手动打包 ZIP 安装方式</summary>
 
-把生成的 ZIP 解压（或直接把仓库文件复制过去），让两边保持同一版本：
+- **OpenAI Codex 桌面端**：默认安装至 `<CODEX_HOME>/skills/codex-antigravity-dialogue/`（未设环境变量时为 `~/.codex/skills/codex-antigravity-dialogue/`）。平时输入 **`$codex-antigravity-dialogue`** 即可调用。
+- **Google Antigravity（反重力）桌面端**：默认安装至 `~/.gemini/config/skills/codex-antigravity-dialogue/`。平时直接说 **“用 `codex-antigravity-dialogue` 帮我……”** 即可调用。
+- 如果你想生成独立可分发的纯净 ZIP 安装包（含全部 9 个运行时文件）：
+  ```powershell
+  python scripts/package.py
+  # 输出：dist/codex-antigravity-dialogue-v0.1.1.zip
+  ```
 
-- **OpenAI Codex 桌面端**：
-  放入 `<CODEX_HOME>/skills/codex-antigravity-dialogue/`（默认是 `~/.codex/skills/codex-antigravity-dialogue/`）。
-  👉 平时在 Codex 里输入 **`$codex-antigravity-dialogue`** 就能调用。
-- **Google Antigravity（反重力）桌面端**：
-  放入 `~/.gemini/config/skills/codex-antigravity-dialogue/`。
-  👉 平时在反重力里直接说 **“用 `codex-antigravity-dialogue` 帮我……”** 就能调用。
+</details>
 
 ### 第 3 步：开个新对话试试
 
-文件放好后，在软件里刷新一下 Skill 列表或新开一个聊天窗口即可生效。详细的目录说明见 [安装与前置指南](references/installation.md)。
+文件装好后，在软件里刷新 Skill 列表或新开一个聊天窗口即可生效。详细的自定义目录说明见 [安装与前置指南](references/installation.md) 与 [3 分钟 MCP Bridge 保姆级指南](references/bridge-quickstart.md)。
 
 ---
 
@@ -258,15 +288,18 @@ Handoff Ledger:
 ```text
 codex-antigravity-dialogue/
 ├── SKILL.md                             # 【总控入口】AI 最先读的 3 步传话流程与 4 层汇报规矩
+├── README.md / README.en.md             # 中英文双语项目说明与快速上手指南
 ├── LICENSE                              # MIT 开源许可证
 ├── agents/
 │   └── openai.yaml                      # Codex 桌面端技能卡片名称与默认提示词配置
 ├── references/                          # 【按需翻阅的小册子】平时不占上下文，用到哪步翻哪本
 │   ├── installation.md                  # 怎么装到两边软件、需要哪些 MCP 前置条件
+│   ├── bridge-quickstart.md             # 3 分钟从零装好底层 MCP Bridge 命令与配置模板
 │   ├── handoffs.md                      # 派活前核对哪 5 件事、标准任务单模板、超时台账格式
 │   ├── diagnostics.md                   # 遇到报错码怎么查、怎么用 doctor.py 体检
 │   └── compatibility.md                 # 哪些场景已真机实测、底层工具参数要求
 ├── scripts/
+│   ├── install_skill.py                 # 【一键安装】一行命令同步安装到 Codex + 反重力并预检配置
 │   ├── doctor.py                        # 【随包自带】零联网、自动打码的本地配置与回执体检脚本
 │   └── package.py                       # 【打包脚本】一键生成干净的 dist/*.zip 安装包
 ├── assets/
@@ -275,6 +308,7 @@ codex-antigravity-dialogue/
 │   └── scenarios.json                   # 11 个典型防翻车测试场景（Mock 评估输入集）
 └── tests/
     ├── test_doctor.py                   # 体检脚本单元测试（验证不联网、不泄密、诊断码准确）
+    ├── test_install_skill.py            # 双端安装器与零污染预检单元测试
     └── test_package.py                  # 打包白名单、Markdown 链接锚点与隐私脱敏测试
 ```
 
@@ -321,7 +355,7 @@ python scripts/doctor.py --host codex --delivery "<receipt.json>" --request-id "
 | **2. 跨不同项目的正向派活**<br>*(Codex → 反重力)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `crossProjectDiscovery` 等标志） | ✅ **已真机实测通过（2026-11-17，Windows）**：Codex 能发现其他项目的反重力窗口、带上目标目录发任务并拿回关联回复 |
 | **3. 跨不同项目的反向派活**<br>*(反重力 → Codex)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `codexScope="all-saved-local-projects"`） | 🧪 **已由底层桥接运行时测试覆盖**（验证了跨项目列表排序、带目标 `cwd` 读/发与回执）；**尚未单独跑过由反重力主动发起的跨项目真机反向发送** |
 | **4. 未打跨项目补丁的原版桥接** | 原版 `codex-mcp-bridge` 或未开启跨项目标志的环境 | ℹ️ 仅支持**同一项目文件夹内**的窗口互发；**安装本 Skill 只提供 AI 操作规范，不会自动升级你的底层桥接服务** |
-| **5. 仓库自带的 32 项自动化测试**<br>*([`tests/test_doctor.py`](tests/test_doctor.py) · [`tests/test_package.py`](tests/test_package.py))* | 本地 `unittest` 及 GitHub Actions（Windows/Linux · Python 3.11/3.13） | ✅ **每次提交自动运行**：测试 `doctor.py` 体检逻辑、禁联网/防泄密保护、打包白名单、文档链接与隐私扫描（使用离线模拟数据，不连真机） |
+| **5. 仓库自带的 36 项自动化测试**<br>*([`tests/test_doctor.py`](tests/test_doctor.py) · [`tests/test_install_skill.py`](tests/test_install_skill.py) · [`tests/test_package.py`](tests/test_package.py))* | 本地 `unittest` 及 GitHub Actions（Windows/Linux · Python 3.11/3.13） | ✅ **每次提交自动运行**：测试 `doctor.py` 体检逻辑、`install_skill.py` 双端安装器、禁联网/防泄密保护、打包白名单、文档链接与隐私扫描（使用离线模拟数据，不连真机） |
 | **6. 11 个防翻车场景评估集**<br>*([`evals/scenarios.json`](evals/scenarios.json))* | 涵盖只读检查、超时续查、忙窗口保护、跨项目派活、防死循环等 11 个考题 | 📋 **仅作为测试题库与评分标准**（供配合 Mock 工具测试模型表现，请勿直接拿去发给正在干活的生产窗口） |
 
 如果你想在本地跑一遍全部单元测试或重新打包，只需两行命令：
@@ -338,7 +372,8 @@ python scripts/package.py
 | 想看什么内容 | 点这里直达 | 里面写了什么 |
 | :--- | :--- | :--- |
 | **AI 总控规则** | [`SKILL.md`](SKILL.md) | 每次派活必走的 3 步流程（`Preflight → Dispatch → Correlate`）与 4 层实话实说汇报规矩 |
-| **怎么安装与配环境** | [`references/installation.md`](references/installation.md) | Codex 与反重力的安装位置、底层 MCP 桥接服务要求 |
+| **3 分钟配通 Bridge** | [`references/bridge-quickstart.md`](references/bridge-quickstart.md) | 从零安装注册 `@minhspark/codex-mcp-bridge` 命令、双端配置模板与一键预检 |
+| **怎么安装到双端** | [`references/installation.md`](references/installation.md) | Codex 与反重力的技能目录规则、底层 MCP 桥接服务要求 |
 | **标准任务单与台账模板** | [`references/handoffs.md`](references/handoffs.md) | 派活前必查的 5 件事、带 `Reply-To` 的任务单格式、超时记账模板 |
 | **报错排查字典** | [`references/diagnostics.md`](references/diagnostics.md) | 常见错误码是什么意思、怎么用 `scripts/doctor.py` 一键体检 |
 | **版本兼容与工具参数** | [`references/compatibility.md`](references/compatibility.md) | 同项目/跨项目能力标志怎么看、两边必需的 MCP 工具参数表 |
