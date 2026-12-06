@@ -55,7 +55,14 @@ def inspect_config(path, host):
     checks = []
     for name in SERVERS[host]:
         if name not in servers:
-            checks.append(check(name, "fail", "SERVER_NOT_CONFIGURED", "Inspect the active host configuration."))
+            checks.append(
+                check(
+                    name,
+                    "fail",
+                    "SERVER_NOT_CONFIGURED",
+                    "Default server key not found in active host config; inspect registered MCP server names without assuming fork incompatibility.",
+                )
+            )
             continue
         spec = object_value(servers[name])
         if spec.get("enabled") is False or spec.get("disabled") is True:

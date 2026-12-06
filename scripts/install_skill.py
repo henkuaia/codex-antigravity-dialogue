@@ -81,8 +81,14 @@ def check_host_bridge(
             try:
                 checks = doctor.inspect_config(candidate, host)
                 states = {item["state"] for item in checks}
-                overall = "blocked" if "fail" in states else ("ready" if states == {"pass"} else "needs_review")
-                return {"host": host, "config_found": True, "overall": overall, "checks": checks}
+                overall = "blocked" if "fail" in states else ("inspected" if states == {"pass"} else "incomplete")
+                return {
+                    "host": host,
+                    "config_found": True,
+                    "overall": overall,
+                    "live_probe_performed": False,
+                    "checks": checks,
+                }
             except ValueError:
                 return {"host": host, "config_found": True, "overall": "invalid_config", "checks": []}
     return {"host": host, "config_found": False, "overall": "config_not_found", "checks": []}

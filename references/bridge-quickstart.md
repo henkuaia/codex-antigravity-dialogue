@@ -1,6 +1,6 @@
 # 3-Minute MCP Bridge Quickstart
 
-`codex-antigravity-dialogue` provides the execution protocol and offline diagnostics (`scripts/doctor.py`); the underlying MCP transport is provided by [`@minhspark/codex-mcp-bridge`](https://github.com/buidangminh23/codex-mcp-bridge) (Node.js `>= 22.13`).
+`codex-antigravity-dialogue` provides the execution protocol and offline diagnostics (`scripts/doctor.py`). It binds only to observable MCP tool schemas, status flags, and receipt semantics—never to a single npm package name. The steps below use [`@minhspark/codex-mcp-bridge`](https://github.com/buidangminh23/codex-mcp-bridge) (Node.js `>= 22.13`) as the upstream reference example; compatible MIT-licensed forks/packages that preserve upstream copyright notices and expose the same server keys and tool contracts work with identical instructions.
 
 Follow the 3 steps below on a fresh Windows or macOS machine to connect **OpenAI Codex Desktop** and **Google Antigravity Desktop** end-to-end.
 
@@ -44,7 +44,7 @@ command = "codex-native-relay"
 args = []
 ```
 
-*(Note: Official installer scripts may point `command` to `node` and `args` to the local `mcp-supervisor.mjs` + worker entry; both forms are supported and verified by `scripts/doctor.py`.)*
+*(Note on offline verification depth in `scripts/doctor.py` and `--check-bridge`: global CLI shims such as `command = "antigravity-mcp-bridge"` check command presence on `PATH` and report `ENTRY_NOT_CHECKED` / `overall="incomplete"` without executing the launcher; `node` + an absolute `.mjs`/`.js` entry verifies both binary and entry file for `overall="inspected"`; `node` + `mcp-supervisor.mjs <worker>` additionally verifies the sibling worker file. `doctor.py` also checks the default server keys `antigravity-bridge`, `codex-native-relay`, and `agent-bridge`.)*
 
 ### 2. Google Antigravity (`~/.gemini/antigravity/mcp_config.json`)
 
@@ -96,6 +96,6 @@ Use $codex-antigravity-dialogue to inspect the current Desktop bridge status and
 | Bridge Runtime | Supported Scope | How the Skill Detects It |
 | --- | --- | --- |
 | **Stock `@minhspark/codex-mcp-bridge` (`2.3.2`)** | **Same-project Desktop chats** (`sender.cwd == targetCwd`): both Codex and Antigravity open the same project folder | Default mode when cross-project capability flags are absent |
-| **Cross-project-capable Bridge Runtime** | **Cross-workspace Desktop chats** (`sender.cwd != targetCwd`): binds each recipient's `(conversationId, title, projectCwd)` tuple | Automatically enabled **only** when live status explicitly reports `desktop.crossProjectDiscovery=true`, `desktop.receiptProjectFields=true`, `outbound.targetCwdRequired=true` (Codex) and `codexScope="all-saved-local-projects"`, `targetCwdRequired=true` (Antigravity) |
+| **Compatible Bridge Fork / Runtime** | **Same-project or cross-workspace Desktop chats** (exposing the required MCP tool schemas; if derived from `@minhspark/codex-mcp-bridge`, retain upstream MIT copyright & license notices) | Cross-project routing is enabled **only** when live status explicitly reports `desktop.crossProjectDiscovery=true`, `desktop.receiptProjectFields=true`, `outbound.targetCwdRequired=true` (Codex) and `codexScope="all-saved-local-projects"`, `targetCwdRequired=true` (Antigravity) |
 
 Installing this skill never modifies your bridge runtime or weakens native account/workspace verification.

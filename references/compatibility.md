@@ -1,13 +1,14 @@
 # Compatibility and Evidence
 
-Skill revision: **0.1.2**. Earlier GitHub Releases (**v0.1.0**, **v0.1.1**) are historical snapshots and do **not** include the `0.1.2` sender-owned in-turn retrieval, universal recipient execution/blocker rules, cached interim-reply recovery, or verified cross-project reverse dispatch updates. No revision claims universal Desktop compatibility.
+Skill revision: **0.1.3**. Earlier GitHub Releases (**v0.1.0**, **v0.1.1**, **v0.1.2**) are historical snapshots and do **not** include the `0.1.3` offline launcher-depth distinctions (`inspected` vs. `incomplete`), default server-key diagnostic wording, or latched-receipt scoping updates. No revision claims universal Desktop compatibility.
 
 | Component | Scope | Evidence |
 | --- | --- | --- |
 | Same-project Codex Desktop to Antigravity Desktop | Existing chat in the same verified project | A locally modified bridge `2.3.2` produced a correlated reply on Windows on `2026-11-16`. |
 | Same-project Antigravity Desktop to Codex Desktop | Verified sender, existing Codex chat, native relay | The same installation delivered a reverse message on `2026-11-16`. |
 | Cross-project Codex Desktop to Antigravity Desktop | Patched local bridge `2.3.2` (`desktop.crossProjectDiscovery=true`, `receiptProjectFields=true`, `outbound.targetCwdRequired=true`) | Verified live on Windows on `2026-11-17` and `2026-12-06`: cross-project forward send and correlated `reply_received` succeeded. |
-| Cross-project Antigravity Desktop to Codex Desktop | Patched local bridge `2.3.2` (`codexScope="all-saved-local-projects"`, `targetCwdRequired=true`) | Verified live on Windows on `2026-12-06` (`send_to_agent_task` + `read_agent_delivery` + `read_agent_task` with explicit target `cwd` and correlated `Reply-To`), alongside local bridge runtime unit tests. |
+| Cross-project Antigravity Desktop to Codex Desktop | Patched local bridge `2.3.2` (`codexScope="all-saved-local-projects"`, `targetCwdRequired=true`) | Sender-side full round trip (`send_to_agent_task` + `read_agent_delivery` + `read_agent_task` matching `Reply-To`) recorded on this Windows machine on `2026-12-06`, alongside local bridge runtime unit tests. |
+| Compatible third-party / forked MCP bridge packages | Must expose matching MCP tool schemas, status/capability flags, and receipt semantics (retain upstream MIT copyright & license text if derived from `@minhspark/codex-mcp-bridge`) | Interface-level compatibility only unless separately verified end-to-end on target OS/Desktop builds; license attribution is required for derivative distributions, not proof of runtime verification. |
 | Stock upstream bridge `2.3.2` or other versions | Inspect installed schemas and status flags first | Same-project only unless capability flags are present; not established by local patched runs. |
 | Other operating systems and Desktop builds | Instructions may apply | No live integration verification recorded; exact app builds from the historical tests were not retained. |
 | Offline diagnostic helper (`scripts/doctor.py`) | Python 3.11+, standard library | Executed offline fixture unit tests in `tests/`; no network or dispatch. |

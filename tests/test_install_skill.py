@@ -68,8 +68,36 @@ class InstallSkillTests(unittest.TestCase):
         res = install_skill.check_host_bridge("codex", env={}, home=fake_home)
         self.assertTrue(res["config_found"])
         self.assertEqual(res["overall"], "blocked")
+        self.assertFalse(res["live_probe_performed"])
         self.assertNotIn("secret-token-xyz", json.dumps(res))
         self.assertEqual(codex_cfg.read_text(encoding="utf-8"), raw_toml)
+
+    def test_bridge_precheck_distinguishes_inspected_node_entry_from_incomplete_cli_shim(self):
+        fake_home = self.base / "home-depth"
+        agy_cfg = fake_home / ".gemini" / "antigravity" / "mcp_config.json"
+        agy_cfg.parent.mkdir(parents=True)
+        node_bin = self.base / "node.exe"
+        node_bin.touch()
+        entry_mjs = self.base / "antigravity-outbound-bridge.mjs"
+        entry_mjs.touch()
+
+        agy_cfg.write_text(
+            json.dumps({"mcpServers": {"agent-bridge": {"command": str(node_bin), "args": [str(entry_mjs)]}}}),
+            encoding="utf-8",
+        )
+        inspected = install_skill.check_host_bridge("antigravity", env={}, home=fake_home)
+        self.assertEqual(inspected["overall"], "inspected")
+        self.assertFalse(inspected["live_probe_performed"])
+
+        cli_shim = self.base / "agent-bridge-cli.cmd"
+        cli_shim.touch()
+        agy_cfg.write_text(
+            json.dumps({"mcpServers": {"agent-bridge": {"command": str(cli_shim), "args": []}}}),
+            encoding="utf-8",
+        )
+        incomplete = install_skill.check_host_bridge("antigravity", env={}, home=fake_home)
+        self.assertEqual(incomplete["overall"], "incomplete")
+        self.assertEqual(incomplete["checks"][-1]["code"], "ENTRY_NOT_CHECKED")
 
 
 if __name__ == "__main__":
