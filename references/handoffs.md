@@ -21,8 +21,8 @@ Task paths: <authorized input/output paths; may differ from recipient workspace>
 Task: <specific requested action and scope; read-only or edits>
 Context: <only relevant facts, file paths, and unresolved questions>
 Constraints: <user exclusions and permissions that affect this task>
-Return: <requested answer/artifacts, checks actually run, and blockers>
-Reply route: Answer in your current chat starting with:
+Return: <requested result and checks actually run>. Perform available, authorized steps yourself; do not hand executable steps back to the user. If blocked, distinguish a tool failure from a missing decision or required human sign-in/approval. State what succeeded, what you observed, and the smallest human action needed, if any.
+Reply route: Use these lines in your final answer here (including a genuine blocker), never in an interim progress update:
   Reply-To: <same UUID>
   Status: <completed | needs_input | blocked>
 I will retrieve your reply by Request ID. Do not send a separate callback or start additional work.
@@ -72,3 +72,5 @@ When the user says "continue" or "check the reply", recover the `Host`, `Sender 
 - On **Codex**: call `read_antigravity_delivery(surface="desktop", requestId="<UUID>")`.
 - On **Antigravity**: call `read_agent_delivery(requestId="<UUID>")` and then `read_agent_task(target="codex", conversationId="<Destination>", cwd="<targetCwd>")` (omitting `cwd` only if the installed schema lacks it), verifying that the latest Codex reply matches `Reply-To: <UUID>` or the task request (never mistaking an older turn in that thread for the new reply).
 - Do not generate a new UUID and repeat the task. If the receipt has expired or cannot be found, report the uncertainty instead of inferring non-delivery.
+
+For a cached `reply_received` with no correlated outcome on the Codex-to-Antigravity Desktop route only: if the user's authorization covers a follow-up, repeat preflight and confirm the same recipient is idle. Send at most one new, retrieval-only request per original task: "Report the existing outcome of request <original ID>, or say it is unknown. Do not run or resume any work. Reply here with Reply-To: <new ID>." Retain both IDs; read the new receipt. If it is inconclusive, report the outcome as unknown without another send. This is not a retry for pending, ambiguous, or failed delivery.

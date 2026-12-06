@@ -9,12 +9,12 @@
   <a href="README.md">简体中文</a> · <strong>English</strong>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v0.1.1-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.1)
+[![Release](https://img.shields.io/badge/Release-v0.1.2-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.2)
 [![Agent Skills](https://img.shields.io/badge/Standard-SKILL.md-0d9488?style=flat-square)](SKILL.md)
 [![Hosts](https://img.shields.io/badge/Desktop_Hosts-Codex_%E2%86%94_Antigravity-7c3aed?style=flat-square)](#how-it-works)
 [![One-Click Install](https://img.shields.io/badge/Installer-Dual--Host_1--Command-0284c7?style=flat-square)](#3-minute-quickstart)
 [![Offline Doctor](https://img.shields.io/badge/Doctor_CLI-Python_3.11%2B_Stdlib-d97706?style=flat-square)](#offline-read-only-diagnostics)
-[![Tests](https://img.shields.io/badge/Verification-36_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#verification--compatibility)
+[![Tests](https://img.shields.io/badge/Verification-36_Unit_Tests_%2B_12_Scenarios-16a34a?style=flat-square)](#verification--compatibility)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
 <br/><br/>
@@ -108,14 +108,14 @@ python scripts/doctor.py --host antigravity --config "<active-antigravity-mcp_co
 <a id="verification--compatibility"></a>
 ## Verification & Compatibility
 
-Run all 36 unit tests and build the clean 9-file distributable ZIP (`dist/codex-antigravity-dialogue-v0.1.1.zip`):
+Run all 36 unit tests and build the clean 9-file distributable ZIP (`dist/codex-antigravity-dialogue-v0.1.2.zip`):
 
 ```powershell
 python -m unittest discover -s tests -v
 python scripts/package.py
 ```
 
-See [references/compatibility.md](references/compatibility.md) for live Windows test evidence (`2026-11-16` two-way same-project & `2026-11-17` cross-project forward round trip) and stock vs. cross-project runtime boundaries.
+See [references/compatibility.md](references/compatibility.md) for live Windows test evidence (`2026-11-16` two-way same-project, `2026-11-17` cross-project forward, and `2026-12-06` cross-project reverse round trip) and stock vs. cross-project runtime boundaries.
 
 ---
 

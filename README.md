@@ -9,12 +9,12 @@
   <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v0.1.1-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.1)
+[![Release](https://img.shields.io/badge/Release-v0.1.2-2563eb?style=flat-square)](https://github.com/henkuaia/codex-antigravity-dialogue/releases/tag/v0.1.2)
 [![Agent Skills](https://img.shields.io/badge/Standard-SKILL.md-0d9488?style=flat-square)](SKILL.md)
 [![Hosts](https://img.shields.io/badge/Desktop_Hosts-Codex_%E2%86%94_Antigravity-7c3aed?style=flat-square)](#双端架构与非对称路由)
 [![One-Click Install](https://img.shields.io/badge/Installer-Dual--Host_1--Command-0284c7?style=flat-square)](#快速安装到两端宿主)
 [![Offline Doctor](https://img.shields.io/badge/Doctor_CLI-Python_3.11%2B_Stdlib-d97706?style=flat-square)](#零联网只读诊断)
-[![Tests](https://img.shields.io/badge/Verification-36_Unit_Tests_%2B_11_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
+[![Tests](https://img.shields.io/badge/Verification-36_Unit_Tests_%2B_12_Scenarios-16a34a?style=flat-square)](#兼容范围与验证矩阵)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
 <br/><br/>
@@ -116,7 +116,7 @@ python scripts/install_skill.py --target both --check-bridge
 - 如果你想生成独立可分发的纯净 ZIP 安装包（含全部 9 个运行时文件）：
   ```powershell
   python scripts/package.py
-  # 输出：dist/codex-antigravity-dialogue-v0.1.1.zip
+  # 输出：dist/codex-antigravity-dialogue-v0.1.2.zip
   ```
 
 </details>
@@ -305,7 +305,7 @@ codex-antigravity-dialogue/
 ├── assets/
 │   └── architecture.svg                 # 页面上方的可视化工作流架构图
 ├── evals/
-│   └── scenarios.json                   # 11 个典型防翻车测试场景（Mock 评估输入集）
+│   └── scenarios.json                   # 12 个典型防翻车测试场景（Mock 评估输入集）
 └── tests/
     ├── test_doctor.py                   # 体检脚本单元测试（验证不联网、不泄密、诊断码准确）
     ├── test_install_skill.py            # 双端安装器与零污染预检单元测试
@@ -353,10 +353,10 @@ python scripts/doctor.py --host codex --delivery "<receipt.json>" --request-id "
 | :--- | :--- | :--- |
 | **1. 同一个项目内的双向对话**<br>*(Codex ↔ 反重力)* | 两边窗口打开的是同一个项目文件夹（`sender.cwd == targetCwd`） | ✅ **已真机实测通过（2026-11-16，Windows）**：基于本地兼容修正的 `bridge 2.3.2` 完成正向派活回复与反向回传 |
 | **2. 跨不同项目的正向派活**<br>*(Codex → 反重力)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `crossProjectDiscovery` 等标志） | ✅ **已真机实测通过（2026-11-17，Windows）**：Codex 能发现其他项目的反重力窗口、带上目标目录发任务并拿回关联回复 |
-| **3. 跨不同项目的反向派活**<br>*(反重力 → Codex)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `codexScope="all-saved-local-projects"`） | 🧪 **已由底层桥接运行时测试覆盖**（验证了跨项目列表排序、带目标 `cwd` 读/发与回执）；**尚未单独跑过由反重力主动发起的跨项目真机反向发送** |
+| **3. 跨不同项目的反向派活**<br>*(反重力 → Codex)* | 本地带跨项目补丁的 `bridge 2.3.2`（开启 `codexScope="all-saved-local-projects"`） | ✅ **已真机实测通过（2026-12-06，Windows）**：反重力主动向其他项目的 Codex 窗口派发任务、核验投递回执并通过 `read_agent_task` 取回带 `Reply-To` 单号的新回复 |
 | **4. 未打跨项目补丁的原版桥接** | 原版 `codex-mcp-bridge` 或未开启跨项目标志的环境 | ℹ️ 仅支持**同一项目文件夹内**的窗口互发；**安装本 Skill 只提供 AI 操作规范，不会自动升级你的底层桥接服务** |
 | **5. 仓库自带的 36 项自动化测试**<br>*([`tests/test_doctor.py`](tests/test_doctor.py) · [`tests/test_install_skill.py`](tests/test_install_skill.py) · [`tests/test_package.py`](tests/test_package.py))* | 本地 `unittest` 及 GitHub Actions（Windows/Linux · Python 3.11/3.13） | ✅ **每次提交自动运行**：测试 `doctor.py` 体检逻辑、`install_skill.py` 双端安装器、禁联网/防泄密保护、打包白名单、文档链接与隐私扫描（使用离线模拟数据，不连真机） |
-| **6. 11 个防翻车场景评估集**<br>*([`evals/scenarios.json`](evals/scenarios.json))* | 涵盖只读检查、超时续查、忙窗口保护、跨项目派活、防死循环等 11 个考题 | 📋 **仅作为测试题库与评分标准**（供配合 Mock 工具测试模型表现，请勿直接拿去发给正在干活的生产窗口） |
+| **6. 12 个防翻车场景评估集**<br>*([`evals/scenarios.json`](evals/scenarios.json))* | 涵盖只读检查、超时续查、忙窗口保护、跨项目派活、防死循环等 12 个考题 | 📋 **仅作为测试题库与评分标准**（供配合 Mock 工具测试模型表现，请勿直接拿去发给正在干活的生产窗口） |
 
 如果你想在本地跑一遍全部单元测试或重新打包，只需两行命令：
 
